@@ -5,7 +5,9 @@ import path from "node:path";
 
 const TARGETS = ["codex", "antigravity"];
 const MAX_ROUNDS = 4;
-const INTERVAL_MS = 5 * 60 * 60 * 1000;
+const BUFFER_MINUTES = 5;
+const BUFFER_MS = BUFFER_MINUTES * 60 * 1000;
+const INTERVAL_MS = 5 * 60 * 60 * 1000 + BUFFER_MS;
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAYS_MINUTES = [2, 10];
 const PROMPT = "Reply with exactly: ready. Do not inspect files, use tools, browse, or change anything.";
@@ -32,7 +34,8 @@ function dayKey(date) {
 function localStart(date, time) {
   const [hour, minute] = time.split(":").map(Number);
   const start = new Date(date);
-  start.setHours(hour, minute, 0, 0);
+  const bufferedMinute = (hour * 60 + minute + BUFFER_MINUTES) % (24 * 60);
+  start.setHours(Math.floor(bufferedMinute / 60), bufferedMinute % 60, 0, 0);
   return start;
 }
 
@@ -68,9 +71,16 @@ function normalizeEngine(value) {
 }
 
 function normalizeState(value) {
-  return {
-    engines: Object.fromEntries(TARGETS.map((target) => [target, normalizeEngine(value?.engines?.[target])]))
-  };
+  const engines = Object.fromEntries(TARGETS.map((target) => [target, normalizeEngine(value?.engines?.[target])]));
+  if (value?.wakeBufferMinutes !== BUFFER_MINUTES) {
+    for (const engine of Object.values(engines)) {
+      const pendingTime = Date.parse(engine.nextRunAt);
+      if (Number.isFinite(pendingTime) && engine.status !== "running" && !engine.roundDueAt && !engine.roundAttempts) {
+        engine.nextRunAt = new Date(pendingTime + BUFFER_MS).toISOString();
+      }
+    }
+  }
+  return { wakeBufferMinutes: BUFFER_MINUTES, engines };
 }
 
 function findExecutable(target) {

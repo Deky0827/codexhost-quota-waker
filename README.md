@@ -1,10 +1,10 @@
 # Quota Waker / 额度唤醒器
 
-Current package **1.0.4** records manual requests separately from scheduled rounds. Use **Reset today's schedule** on the standalone page to clear a service's scheduled count and resume at the next future slot.
+Current package **1.0.6** adds a five-minute buffer to each scheduled round and records manual requests separately from scheduled rounds. Use **Reset today's schedule** on the standalone page to clear a service's scheduled count and resume at the next future slot.
 
-Quota Waker is a CodexHost v2 extension. It can send one short, no-tools request through the official Codex CLI and Antigravity CLI. It starts at 05:00 local time and schedules up to four rounds per enabled service. Each service has its own schedule and failure state.
+Quota Waker is a CodexHost v2 extension. It can send one short, no-tools request through the official Codex CLI and Antigravity CLI. Its first request is scheduled for 05:05 local time by default and schedules up to four rounds per enabled service. Each service has its own schedule and failure state.
 
-额度唤醒器是 CodexHost v2 扩展。它通过官方 Codex CLI 和 Antigravity CLI 分别发送简短、无需工具的请求。每个启用的服务按本机时区从 05:00 开始，每天最多排期四轮，各自记录进度和错误。
+额度唤醒器是 CodexHost v2 扩展。它通过官方 Codex CLI 和 Antigravity CLI 分别发送简短、无需工具的请求。每个启用的服务按本机时区默认在 05:05 发起首轮，每天最多排期四轮，各自记录进度和错误。
 
 The catalog preview uses sample status data. / 插件预览图使用演示状态数据。
 
@@ -13,13 +13,13 @@ The catalog preview uses sample status data. / 插件预览图使用演示状态
 - Keep the CodexHost Host running. Closing the Host pauses scheduled requests. After it resumes, the extension makes at most one catch-up request instead of replaying missed rounds in a burst.
 - Install and sign in to the official Codex CLI and Antigravity CLI under the same operating-system account as CodexHost. The extension searches the current `PATH` and standard Windows CLI locations.
 - Codex uses an ephemeral CLI session. Antigravity runs in a dedicated empty extension workspace in plan mode and requests zero retained prompt history for that workspace.
-- Enabling a service can send a request immediately when today's 05:00 start has passed. A successful CLI response confirms that the request completed. It does not confirm that the provider reset its quota. Requests may consume plan quota.
+- Enabling a service can send a request immediately when today's first scheduled time has passed. A successful CLI response confirms that the request completed. It does not confirm that the provider reset its quota. Requests may consume plan quota.
 - Each round makes up to three attempts in total after ordinary CLI errors, with short delays. A two-minute timeout is marked uncertain and is not retried automatically because the provider may already have received the request.
 
 - 保持 CodexHost Host 运行。关闭 Host 时定时请求会暂停，恢复后最多补发一条，不会把错过的轮次连发。
 - 在与 CodexHost 相同的 Windows 用户账户下安装并登录官方 Codex CLI 和 Antigravity CLI。插件会从当前 `PATH` 和 Windows 常见 CLI 目录查找程序。
 - Codex 使用临时 CLI 会话。Antigravity 在插件专用空目录的 plan 模式运行，并将该目录的提示历史保留数设为零。
-- 开启某端服务时，如果当天 05:00 已过，可能立即发送一次请求。CLI 成功返回表示请求完成，不表示服务商已重置额度。请求可能消耗套餐额度。
+- 开启某端服务时，如果当天首轮排期已过，可能立即发送一次请求。CLI 成功返回表示请求完成，不表示服务商已重置额度。请求可能消耗套餐额度。
 - 普通 CLI 错误后每轮最多尝试三次，轮次之间采用短延迟。两分钟超时会标记为结果不确定，不自动重试，因为服务商可能已经收到该请求。
 
 ## Import and enable / 导入和启用
@@ -27,14 +27,14 @@ The catalog preview uses sample status data. / 插件预览图使用演示状态
 ### CodexHost Desktop
 
 1. Open **Settings → Plugins**.
-2. Import `codexhost-quota-waker-1.0.4.zip`, or choose the local directory `outputs/quota-waker` during development. Import it for the same extension ID and confirm the update if prompted.
+2. Import `codexhost-quota-waker-1.0.6.zip`, or choose the local directory `outputs/quota-waker` during development. Import it for the same extension ID and confirm the update if prompted.
 3. Enable **Quota Waker**.
 4. Open its page from the **Plugin Pages** group in Settings. Turn on Codex and Antigravity separately. Confirm the prompt because each activation sends a real model request.
 
 ### CodexHost Web
 
 1. Open the **Plugins** workspace.
-2. Import `codexhost-quota-waker-1.0.4.zip`, or use the local directory during development, then enable **Quota Waker**.
+2. Import `codexhost-quota-waker-1.0.6.zip`, or use the local directory during development, then enable **Quota Waker**.
 3. In the top page switcher, select **Quota Waker** to open its independent page. Turn on either service to start its schedule.
 
 The compact widget appears in the lower-right corner of the CodexHost main window. Its Hide button removes it for the current page lifetime. Reopening the page remounts it.
@@ -43,22 +43,22 @@ The compact widget appears in the lower-right corner of the CodexHost main windo
 
 ## Scheduling / 调度规则
 
-- Default start: 05:00 local time. Later rounds are scheduled five hours after the previous successful request, up to four rounds per local day.
+- The default base time is 05:00 and the first request is scheduled for 05:05 local time. Later rounds are scheduled five hours and five minutes after the previous successful request, up to four rounds per local day.
 - Delayed starts move the following rounds later. If the computer or Host was offline, one due request runs after recovery. The scheduler does not send a burst of catch-up requests.
-- Failed attempts do not block the other service. A final failed round advances to the next five-hour slot. After round four, the next daily start is the following day.
-- The selected start time is saved by the extension. The interval and daily maximum are fixed at five hours and four rounds.
+- Failed attempts do not block the other service. A final failed round advances to the next five-hour-five-minute slot. After round four, the next daily start is the following day.
+- The selected start time is saved by the extension. The interval and daily maximum are fixed at five hours and five minutes and four rounds.
 
-- 默认每天本机时间 05:00 开始。后续轮次从上一次成功请求起间隔五小时，每个本地日最多四轮。
+- 默认以本机时间 05:00 为起点，首轮排在 05:05。后续轮次从上一次成功请求起间隔五小时零五分钟，每个本地日最多四轮。
 - 延迟会顺延后续轮次。电脑或 Host 离线期间到期的任务，恢复后最多补发一条，不会连续补发。
-- 某一端失败不会阻塞另一端。最后一次失败后等待下一个五小时轮次。完成第四轮后等到次日的开始时间。
-- 开始时间可以在页面修改，间隔固定为五小时，每日最多四轮。
-- 「立即发送一次请求」单独记录结果，定时计数和下次排期保持原值。独立页面可对单个服务点「重置今日定时排期」，清零定时轮次并从下一个未到的时间点继续。按默认 05:00 起点计算，重置当天的候选时间为 05:00、10:00、15:00 和 20:00。
+- 某一端失败不会阻塞另一端。最后一次失败后等待下一个排期。完成第四轮后等到次日的开始时间。
+- 开始时间可以在页面修改，间隔固定为五小时零五分钟，每日最多四轮。
+- 「立即发送一次请求」单独记录结果，定时计数和下次排期保持原值。独立页面可对单个服务点「重置今日定时排期」，清零定时轮次并从下一个未到的时间点继续。按默认 05:00 起点计算，重置当天的候选时间为 05:05、10:10、15:15 和 20:20。
 
 ## Create a GitHub Release / 发布 GitHub Release
 
 1. Put the extension source and README in a public GitHub repository.
-2. Create a GitHub Release with the tag `v1.0.4`.
-3. Attach `codexhost-quota-waker-1.0.4.zip` as a release asset.
+2. Create a GitHub Release with the tag `v1.0.6`.
+3. Attach `codexhost-quota-waker-1.0.6.zip` as a release asset.
 4. Use the current update notes below as the release description, then add later changes when publishing future versions.
 
 ## Update notes / 版本更新说明

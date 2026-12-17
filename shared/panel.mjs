@@ -3,7 +3,7 @@ const targets = ["codex", "antigravity"];
 const words = {
   en: {
     title: "Quota Waker",
-    subtitle: "A short request about every five hours, starting at your chosen time.",
+    subtitle: "Short scheduled requests with a five-minute buffer.",
     note: "Requests may use account quota. A successful CLI response does not confirm a provider-side quota reset.",
     startAt: "Daily start (Host local time)",
     save: "Save time",
@@ -38,14 +38,14 @@ const words = {
     cliUncertain: "The request timed out and may have reached the service.",
     cliInterrupted: "The Host stopped before confirming the result. This round was not retried to avoid a duplicate request.",
     retryNow: "Send request now? This uses the selected account.",
-    enableNow: "Enable scheduled model requests for this service? It may send one immediately if today's 05:00 start has passed.",
+    enableNow: "Enable scheduled model requests for this service? It may send one immediately if today's first scheduled time has passed.",
     saved: "Schedule saved.",
     error: "The Host could not read this extension's status.",
-    timeHelp: "Later rounds follow the previous successful request by five hours. A delayed wake moves later rounds forward."
+    timeHelp: "The first request runs five minutes after the selected start. Later rounds follow the last successful request by 5 hours 5 minutes."
   },
   zh: {
     title: "额度唤醒器",
-    subtitle: "从指定时间开始，约每五小时发送一次简短请求。",
+    subtitle: "每轮定时请求预留五分钟缓冲。",
     note: "请求可能消耗账号额度。CLI 成功返回不代表已确认服务商侧额度重置。",
     startAt: "每日开始时间（Host 本机时区）",
     save: "保存时间",
@@ -80,10 +80,10 @@ const words = {
     cliUncertain: "请求超时，服务商可能已经收到该请求。",
     cliInterrupted: "Host 在确认结果前停止了。为避免重复请求，这一轮不会自动重发。",
     retryNow: "现在发送请求？这会使用所选账号。",
-    enableNow: "开启此服务的定时模型请求？如果今天 05:00 已过，可能会立即发送一条请求。",
+    enableNow: "开启此服务的定时模型请求？如果今天首轮排期已过，可能会立即发送一条请求。",
     saved: "时间已保存。",
     error: "Host 暂时无法读取插件状态。",
-    timeHelp: "后续轮次从上次成功请求起间隔五小时。唤醒延迟会顺延后续轮次。"
+    timeHelp: "首轮在设置时间后五分钟发送，后续轮次在上次成功后五小时零五分钟发送。"
   }
 };
 
