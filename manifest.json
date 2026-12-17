@@ -1,0 +1,43 @@
+{
+  "manifestVersion": 2,
+  "id": "quota-waker",
+  "name": {
+    "en": "Quota Waker",
+    "zh-CN": "额度唤醒器"
+  },
+  "version": "1.0.4",
+  "description": {
+    "en": "Send short scheduled requests to Codex and Antigravity on a five-hour cadence.",
+    "zh-CN": "按五小时节奏向 Codex 和 Antigravity 发送简短定时请求，用于唤醒每日额度窗口。"
+  },
+  "details": {
+    "en": "## Scheduled requests\n\nQuota Waker can send one short, no-tools request to each installed CLI. The default daily start is 05:00, followed by requests about five hours apart, up to four rounds. Each service runs independently. Delays move later rounds forward.\n\nThe extension reports whether the CLI request completed. It cannot verify or promise a provider-side quota reset. A completed request may use account quota. Keep the CodexHost Host running for scheduled requests.",
+    "zh-CN": "## 定时请求\n\n额度唤醒器可分别通过已安装的 CLI 向每个平台发送一条简短、无需工具的请求。默认每天 05:00 开始，之后约每隔五小时一次，每天最多四轮。两端独立运行，延迟会顺延后续轮次。\n\n插件报告 CLI 请求是否完成，无法核验或保证服务商侧的额度重置。成功请求可能消耗账号额度。定时运行期间需保持 CodexHost Host 运行。"
+  },
+  "categories": [
+    "tools",
+    "workflow"
+  ],
+  "icon": "assets/icon.png",
+  "screenshots": [
+    "assets/preview.png"
+  ],
+  "page": {
+    "apiVersion": 1,
+    "entry": "page/index.mjs",
+    "style": "page/style.css",
+    "title": {
+      "en": "Quota Waker",
+      "zh-CN": "额度唤醒器"
+    }
+  },
+  "widget": {
+    "apiVersion": 1,
+    "entry": "widget/index.mjs",
+    "style": "widget/style.css"
+  },
+  "backend": {
+    "apiVersion": 1,
+    "entry": "backend/index.mjs"
+  }
+}
